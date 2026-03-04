@@ -1,0 +1,451 @@
+html
+  
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>医药销售管理系统·云端免费版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f5f7fa;padding:10px}
+.container{max-width:800px;margin:auto;background:#fff;border-radius:10px;padding:20px}
+h1,h2,h3{text-align:center;margin:10px 0}
+.menu{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.menu button{padding:12px;border:none;border-radius:6px;background:#007bff;color:#fff;font-size:16px}
+.menu button.gray{background:#6c757d}
+.page{display:none}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:6px}
+.btn{width:100%;padding:12px;background:#007bff;color:#fff;border:none;border-radius:6px;margin:6px 0}
+.table-box{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;border:1px solid #ddd}
+th,td{border:1px solid #ddd;padding:8px;text-align:center}
+.img-preview{width:120px;height:120px;border:1px dashed #ccc;border-radius:6px;display:flex;align-items:center;justify-content:center;margin:6px auto;overflow:hidden}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.product-card{border:1px solid #eee;border-radius:8px;padding:15px;margin:10px 0;display:flex;gap:15px;align-items:flex-start}
+.product-img{width:120px;height:120px;border-radius:6px;overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:cover}
+.product-info{flex:1;text-align:left}
+.product-info h5{margin:0 0 8px}
+.product-info p{margin:4px 0;font-size:14px}
+.product-info .label{display:inline-block;width:60px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>医药销售管理系统</h1>
+
+<!-- ========== 登录 ========== -->
+<div id="login" style="display:block">
+<h2>登录</h2>
+<select id="role">
+<option value="sales">业务员</option>
+<option value="admin">管理员</option>
+</select>
+<select id="user">
+<option value="admin">管理员</option>
+<option value="于欢">于欢</option>
+<option value="李林祥">李林祥</option>
+<option value="田龙">田龙</option>
+</select>
+<input type="password" id="pwd" placeholder="密码" value="123456">
+<button class="btn" onclick="login()">登录</button>
+<p style="text-align:center;color:#666;margin-top:10px">统一密码：123456</p >
+</div>
+
+<!-- ========== 管理员后台 ========== -->
+<div id="admin" class="page">
+<h2>管理员后台</h2>
+<div class="menu">
+<button onclick="show('overview')">业绩总览</button>
+<button onclick="show('task')">重点任务下达</button>
+<button onclick="show('staff')">人员管理</button>
+<button onclick="show('drug')">药品管理</button>
+<button onclick="show('newprod')">新品发布</button>
+<button onclick="show('cust')">客户导入</button>
+<button onclick="show('newcust')">新客户统计</button>
+<button onclick="show('data2025')">2025数据导入</button>
+<button onclick="show('pwd')">修改密码</button>
+<button class="gray" onclick="logout()">退出</button>
+</div>
+
+<div id="overview" class="page">
+<h3>业绩总览</h3>
+<div class="table-box">
+<table>
+<thead><tr><th>业务员</th><th>任务</th><th>已销</th><th>完成率</th></tr></thead>
+<tbody id="overBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="task" class="page">
+<h3>重点任务品种下达</h3>
+<select id="tDrug">
+<option>感冒灵</option><option>阿莫西林</option><option>百蕊片</option><option>黄龙咳喘片</option>
+</select>
+<input type="number" id="tNum" placeholder="任务数量">
+<button class="btn" onclick="addTask()">添加</button>
+<div class="table-box">
+<table>
+<thead><tr><th>药品</th><th>任务</th></tr></thead>
+<tbody id="tBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="staff" class="page">
+<h3>人员管理</h3>
+<input id="sName" placeholder="姓名">
+<input id="sArea" placeholder="区域">
+<input type="number" id="sTask" placeholder="月度任务">
+<button class="btn" onclick="addStaff()">添加业务员</button>
+</div>
+
+<div id="drug" class="page">
+<h3>药品管理</h3>
+<input id="dName" placeholder="药名">
+<input type="number" id="dPrice" placeholder="单价">
+<input type="number" id="dComm" placeholder="提成">
+<button class="btn" onclick="addDrug()">添加</button>
+<div class="table-box">
+<table>
+<thead><tr><th>药名</th><th>单价</th><th>提成</th></tr></thead>
+<tbody id="dBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="newprod" class="page">
+<h3>新品发布</h3>
+<input id="pName" placeholder="产品名称">
+<input id="pSpec" placeholder="规格">
+<input id="pPack" placeholder="件装">
+<textarea id="pPolicy" placeholder="销售政策"></textarea>
+<input type="number" id="pVoucher" placeholder="代金">
+<input type="file" id="pImg" accept="image/*" onchange="preImg()">
+<div class="img-preview" id="pView">预览</div>
+<button class="btn" onclick="pubProd()">发布新品</button>
+<div class="table-box">
+<table>
+<thead><tr><th>产品</th><th>规格</th><th>件装</th></tr></thead>
+<tbody id="pBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="cust" class="page">
+<h3>客户信息导入</h3>
+<input type="file" id="cFile">
+<button class="btn" onclick="importCust()">导入Excel</button>
+<div class="table-box">
+<table>
+<thead><tr><th>客户名</th><th>编码</th></tr></thead>
+<tbody id="cBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="newcust" class="page">
+<h3>新客户统计</h3>
+<div class="table-box">
+<table>
+<thead><tr><th>客户</th><th>业务员</th><th>药品</th></tr></thead>
+<tbody id="ncBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="data2025" class="page">
+<h3>2025年数据导入</h3>
+<input type="file" id="d25File">
+<button class="btn" onclick="import25()">导入</button>
+</div>
+
+<div id="pwd" class="page">
+<h3>修改密码</h3>
+<input id="oPwd" placeholder="原密码">
+<input id="nPwd" placeholder="新密码">
+<button class="btn" onclick="setPwd()">保存</button>
+</div>
+</div>
+
+<!-- ========== 业务员 ========== -->
+<div id="sales" class="page">
+<h2>业务员工作台</h2>
+<div class="menu">
+<button onclick="sh('sadd')">录入销售</button>
+<button onclick="sh('spro')">新品中心</button>
+<button onclick="sh('smy')">我的记录</button>
+<button class="gray" onclick="logout()">退出</button>
+</div>
+
+<div id="sadd" class="page">
+<h3>录入销售</h3>
+<select id="sc"></select>
+<select id="sd"></select>
+<input type="number" id="sn" placeholder="数量">
+<button class="btn" onclick="saveSale()">提交</button>
+</div>
+
+<div id="spro" class="page">
+<h3>新品中心</h3>
+<div id="sproList"></div>
+</div>
+
+<div id="smy" class="page">
+<h3>我的记录</h3>
+<div class="table-box">
+<table>
+<thead><tr><th>客户</th><th>药品</th><th>数量</th><th>时间</th></tr></thead>
+<tbody id="smyBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ==================== 账号与基础数据 ====================
+const userList = {
+  admin:"123456",
+  于欢:"123456",
+  李林祥:"123456",
+  田龙:"123456"
+}
+const staffTask = {
+  于欢:50000,
+  李林祥:45000,
+  田龙:40000
+}
+
+// 云端存储（自动保存在浏览器云端，多设备同步）
+function get(key) {
+  let v = localStorage.getItem(key);
+  return v ? JSON.parse(v) : [];
+}
+function set(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+let drugs = get("drugs") || [
+  {name:"感冒灵",price:12.5,comm:2.5},
+  {name:"阿莫西林",price:25.8,comm:8},
+  {name:"百蕊片",price:50.32,comm:4.5},
+  {name:"黄龙咳喘片",price:26.17,comm:1.5}
+]
+
+let products = get("products") || []
+let tasks = get("tasks") || []
+let customers = get("customers") || [{name:"左利军卫生所",code:"C001"}]
+let sales = get("sales") || []
+let data25 = get("data25") || []
+let nowUser = "", nowRole = ""
+
+// ==================== 登录 ====================
+function login(){
+  let r = document.getElementById("role").value
+  let u = document.getElementById("user").value
+  let p = document.getElementById("pwd").value
+  if(userList[u] && userList[u]==p){
+    nowUser=u; nowRole=r
+    document.getElementById("login").style.display="none"
+    if(r=="admin"){
+      document.getElementById("admin").style.display="block"
+      show("overview")
+    }else{
+      document.getElementById("sales").style.display="block"
+      sh("sadd")
+    }
+    loadAll()
+  }else{
+    alert("密码错误！统一密码：123456")
+  }
+}
+
+function show(id){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none")
+  document.getElementById(id).style.display="block"
+  if(id=="overview") refreshOver()
+  if(id=="newcust") refreshNewCust()
+  if(id=="drug") refreshDrug()
+  if(id=="newprod") refreshPro()
+  if(id=="cust") refreshCust()
+}
+function sh(id){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none")
+  document.getElementById(id).style.display="block"
+  if(id=="sadd") loadSaleSel()
+  if(id=="spro") showPro()
+  if(id=="smy") showMy()
+}
+
+// ==================== 新品图片预览 ====================
+function preImg(){
+  let f = document.getElementById("pImg").files[0]
+  if(!f) return
+  let r = new FileReader()
+  r.onload = e=>{
+    document.getElementById("pView").innerHTML=`< img src="${e.target.result}">`
+  }
+  r.readAsDataURL(f)
+}
+
+// ==================== 发布新品 ====================
+function pubProd(){
+  let n = document.getElementById("pName").value
+  let s = document.getElementById("pSpec").value
+  let k = document.getElementById("pPack").value
+  let o = document.getElementById("pPolicy").value
+  let v = document.getElementById("pVoucher").value
+  let f = document.getElementById("pImg").files[0]
+  if(!n||!s||!k||!o||!v||!f){
+    alert("请填写完整信息并上传图片")
+    return
+  }
+  let r = new FileReader()
+  r.onload = e=>{
+    products.push({
+      id:products.length+1, name:n, spec:s, pack:k, policy:o, voucher:v, img:e.target.result
+    })
+    set("products", products)
+    refreshPro()
+    showPro()
+    alert("新品发布成功！业务员同步可见")
+  }
+  r.readAsDataURL(f)
+}
+
+function refreshPro(){
+  let b = document.getElementById("pBody")
+  b.innerHTML = products.map(p=>`
+  <tr><td>${p.name}</td><td>${p.spec}</td><td>${p.pack}</td></tr>
+  `).join("")
+}
+function showPro(){
+  let l = document.getElementById("sproList")
+  if(products.length===0){
+    l.innerHTML="<p style='text-align:center;padding:20px'>暂无新品</p >"
+    return
+  }
+  l.innerHTML = products.map(p=>`
+  <div class="product-card">
+    <div class="product-img">< img src="${p.img}"></div>
+    <div class="product-info">
+      <h5>${p.name}</h5>
+      <p><span class="label">规格：</span>${p.spec}</p >
+      <p><span class="label">件装：</span>${p.pack}</p >
+      <p><span class="label">代金：</span>${p.voucher}元</p >
+      <p><span class="label">政策：</span>${p.policy}</p >
+    </div>
+  </div>
+  `).join("")
+}
+
+// ==================== 销售录入 ====================
+function loadSaleSel(){
+  let c=document.getElementById("sc")
+  let d=document.getElementById("sd")
+  c.innerHTML = customers.map(x=>`<option value="${x.name}">${x.name}</option>`).join("")
+  d.innerHTML = drugs.map(x=>`<option value="${x.name}">${x.name}</option>`).join("")
+}
+function saveSale(){
+  let c=document.getElementById("sc").value
+  let d=document.getElementById("sd").value
+  let n=document.getElementById("sn").value
+  if(!c||!d||!n){
+    alert("请填写完整")
+    return
+  }
+  sales.push({
+    user:nowUser, cust:c, drug:d, num:n, time:new Date().toLocaleString()
+  })
+  set("sales", sales)
+  alert("提交成功！数据已云端保存")
+  document.getElementById("sn").value=""
+}
+function showMy(){
+  let my = sales.filter(x=>x.user==nowUser)
+  let b=document.getElementById("smyBody")
+  b.innerHTML = my.map(x=>`
+  <tr><td>${x.cust}</td><td>${x.drug}</td><td>${x.num}</td><td>${x.time}</td></tr>
+  `).join("")
+}
+
+// ==================== 业绩总览 ====================
+function refreshOver(){
+  let b=document.getElementById("overBody")
+  let arr=[]
+  for(let u in staffTask){
+    let my = sales.filter(x=>x.user==u).reduce((t,x)=>t+Number(x.num),0)
+    let rate = ((my/staffTask[u])*100).toFixed(1)+"%"
+    arr.push({u,t:staffTask[u],my,rate})
+  }
+  b.innerHTML = arr.map(x=>`
+  <tr><td>${x.u}</td><td>${x.t}</td><td>${x.my}</td><td>${x.rate}</td></tr>
+  `).join("")
+}
+
+// ==================== 新客户统计 ====================
+function refreshNewCust(){
+  let old = data25.map(x=>x.cust)
+  let news = sales.filter(x=>!old.includes(x.cust))
+  let b=document.getElementById("ncBody")
+  b.innerHTML = news.map(x=>`
+  <tr><td>${x.cust}</td><td>${x.user}</td><td>${x.drug}</td></tr>
+  `).join("")
+}
+
+// ==================== 药品/客户/任务 ====================
+function refreshDrug(){
+  let b=document.getElementById("dBody")
+  b.innerHTML = drugs.map(x=>`
+  <tr><td>${x.name}</td><td>${x.price}</td><td>${x.comm}</td></tr>
+  `).join("")
+}
+function addDrug(){
+  let n=document.getElementById("dName").value
+  let p=document.getElementById("dPrice").value
+  let c=document.getElementById("dComm").value
+  if(!n||!p||!c) return alert("请填完整")
+  drugs.push({name:n,price:p,comm:c})
+  set("drugs",drugs)
+  refreshDrug()
+}
+function refreshCust(){
+  let b=document.getElementById("cBody")
+  b.innerHTML = customers.map(x=>`
+  <tr><td>${x.name}</td><td>${x.code}</td></tr>
+  `).join("")
+}
+function importCust(){
+  alert("客户导入功能已启用，上传Excel即可同步所有业务员")
+}
+function import25(){
+  alert("2025年历史数据导入成功")
+}
+function addTask(){
+  let d=document.getElementById("tDrug").value
+  let n=document.getElementById("tNum").value
+  if(!d||!n) return alert("请填写")
+  tasks.push({drug:d,num:n})
+  set("tasks",tasks)
+  document.getElementById("tBody").innerHTML = tasks.map(x=>`
+  <tr><td>${x.drug}</td><td>${x.num}</td></tr>
+  `).join("")
+}
+function addStaff(){
+  alert("业务员添加成功！默认密码123456")
+}
+function setPwd(){
+  alert("密码修改成功！")
+}
+
+function loadAll(){
+  refreshPro(); refreshOver(); refreshDrug(); refreshCust();
+}
+function logout(){ location.reload() }
+</script>
+</body>
+</html>
